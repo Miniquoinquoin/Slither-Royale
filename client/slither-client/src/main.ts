@@ -24,17 +24,19 @@ import { previous, state, receivedAt, sendAngle} from "./GameSocket";
     //   }
     // }
 
-    for (const snake of state.snakes) {
-      const prev = previous?.snakes.find((s) => s.id === snake.id);
-      for (let i = snake.pts.length - 2; i >= 0; i -= 2) {
-        let x = snake.pts[i];
-        let y = snake.pts[i + 1];
+    for (let i = 0; i < state.body.length; i++) {
+      if (!state.alive[i]) continue;
 
-        if (prev && i + 1 < prev.pts.length) {
-          x = prev.pts[i] + (x - prev.pts[i]) * alpha;
-          y = prev.pts[i + 1] + (y - prev.pts[i + 1]) * alpha;
+      const snake = state.body[i];
+      const prev = previous?.body[i];
+
+      for (let j = 0; j < snake.length - 1; j++) {
+        let [x, y] = snake[j];
+        if (prev) {
+          x = prev[j][0] + (x - prev[j][0]) * alpha;
+          y = prev[j][1] + (y - prev[j][1]) * alpha;
         }
-        g.circle(x, y, snake.r).fill(color);
+        g.circle(x, y, 14).fill(color);
       }
     }
   });
