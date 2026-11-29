@@ -43,7 +43,7 @@ const SNAKE_RADIUS = 1; // Config.radius
       const snake = state.body[i];
       const prev = previous?.body[i];
 
-      for (let j = 0; j < snake.length - 1; j++) {
+      for (let j = 0; j < snake.length; j++) {
         let [x, y] = snake[j];
         if (prev) {
           x = prev[j][0] + (x - prev[j][0]) * alpha;
