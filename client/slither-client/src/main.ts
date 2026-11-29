@@ -1,6 +1,8 @@
 import { Application, Graphics } from "pixi.js";
-// import { state } from './GameSocket';
-import { previous, state, receivedAt, sendAngle} from "./GameSocket";
+import { previous, state, receivedAt, sendAngle } from "./GameSocket";
+
+const MAP_RADIUS = 60; // ponytail: copie de Config.map_radius, à envoyer par le serveur si ça change
+const SNAKE_RADIUS = 1; // Config.radius
 
 (async () => {
   const app = new Application();
@@ -13,16 +15,27 @@ import { previous, state, receivedAt, sendAngle} from "./GameSocket";
   const DURATION = 50;
   app.stage.addChild(g);
 
+  const scale = () =>
+    Math.min(app.screen.width, app.screen.height) / (2 * MAP_RADIUS);
+  const toScreen = (x: number, y: number): [number, number] => [
+    app.screen.width / 2 + x * scale(),
+    app.screen.height / 2 + y * scale(),
+  ];
+
+  let headScreen: [number, number] = [
+    app.screen.width / 2,
+    app.screen.height / 2,
+  ];
+
   app.ticker.add(() => {
     if (!state) return;
     const alpha = Math.min(1, (performance.now() - receivedAt) / DURATION);
-    console.log(alpha);
     g.clear();
-    // for (const snake of state.snakes) {
-    //   for (let i = snake.pts.length - 2; i >= 0; i -= 2) {
-    //     g.circle(snake.pts[i], snake.pts[i + 1], snake.r).fill(color);
-    //   }
-    // }
+    const [X, Y] = toScreen(0, 0);
+    g.circle(X, Y, state.zone_radius * scale()).stroke({
+      color: 0x334155,
+      width: 2,
+    });
 
     for (let i = 0; i < state.body.length; i++) {
       if (!state.alive[i]) continue;
@@ -36,30 +49,22 @@ import { previous, state, receivedAt, sendAngle} from "./GameSocket";
           x = prev[j][0] + (x - prev[j][0]) * alpha;
           y = prev[j][1] + (y - prev[j][1]) * alpha;
         }
-        g.circle(x, y, 14).fill(color);
+        const p = toScreen(x, y);
+        if (i === 0 && j === 0) headScreen = p;
+        g.circle(p[0], p[1], SNAKE_RADIUS * scale()).fill(
+          i === 0 ? color : 0x60a5fa,
+        );
       }
     }
   });
 
-  const head = new Graphics().circle(0, 0, 20).fill(0x4ade80);
-  head.position.set(app.screen.width / 2, app.screen.height / 2);
-
-  app.stage.addChild(head);
-
-  const mouse = { x: head.x, y: head.y };
+  const mouse = { x: 0, y: 0 };
   window.addEventListener("pointermove", (e) => {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
   });
 
-  const SPEED = 200;
-  app.ticker.add((ticker) => {
-    const dt = ticker.deltaMS / 1000;
-    const angle = Math.atan2(mouse.y - head.y, mouse.x - head.x);
-
-    head.x += Math.cos(angle) * SPEED * dt;
-    head.y += Math.sin(angle) * SPEED * dt;
-
-    sendAngle(angle);
-  });
+  app.ticker.add(() =>
+    sendAngle(Math.atan2(mouse.y - headScreen[1], mouse.x - headScreen[0])),
+  );
 })();

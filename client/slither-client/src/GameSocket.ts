@@ -27,9 +27,8 @@ ws.onmessage = (event) => {
 };
 
 export function sendAngle(angle: number) {
-  ws.send(JSON.stringify({ angle }));
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ angle }));
 }
-
 
 // function update(s: GameState) {
 //     console.log(s.t, s.snakes.length);
