@@ -125,7 +125,9 @@ class Game:
         """Kills all snakes if their heads are outside the zone, in place."""
 
         out_of_bounds = np.linalg.norm(self.state.heads, axis=1) > self.state.zone_radius
+        out_of_bounds &= self.state.alive
         self.state.alive &= ~out_of_bounds
+        self.state.death_tick[out_of_bounds] = self.state.tick
 
     def step(self, actions: np.ndarray) -> GameState:
         """Advance the game by one tick.
