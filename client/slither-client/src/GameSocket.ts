@@ -13,7 +13,8 @@ export let previous: GameState | null = null;
 export let state: GameState | null = null;
 export let receivedAt = 0;
 
-const ws = new WebSocket(`ws://${location.host}/ws/game/`);
+const proto = location.protocol === "https:" ? "wss" : "ws";
+const ws = new WebSocket(`${proto}://${location.host}/ws/game/`);
 
 ws.onopen = () => console.log("[ws] connecté");
 ws.onclose = () => console.log("[ws] fermé");
