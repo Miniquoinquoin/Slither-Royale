@@ -1,18 +1,12 @@
-type Snake = {
-  id: number;
-  name: string;
-  skin: number;
-  r: number;
-  score: number;
-  boost: boolean;
-  pts: number[];
-};
-
 type GameState = {
-  t: number;
-  you: number;
-  snakes: Snake[];
-  food: unknown[];
+  tick: number;
+  body: number[][][];
+  angle: number[];
+  alive: boolean[];
+  kills: number[];
+  death_tick: number[];
+  killer: number[];
+  zone_radius: number;
 };
 
 // export let state: GameState | null = null;
@@ -31,6 +25,10 @@ ws.onmessage = (event) => {
   state = JSON.parse(event.data);
   receivedAt = performance.now();
 };
+
+export function sendAngle(angle: number) {
+  if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ angle }));
+}
 
 // function update(s: GameState) {
 //     console.log(s.t, s.snakes.length);
