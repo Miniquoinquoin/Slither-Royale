@@ -1,0 +1,6 @@
+SECRET_KEY=LkDhkXw4Vqx3F-ffq_K3kldnNhtxmzVM03lB_iKyfFA0RL1gGKGAvC6gyO7kgGRWVyk # Exemple secreat key, TODO: production
+DB_NAME=slither
+DB_USER=slither
+DB_PASSWORD=slither_dev
+DB_HOST=localhost
+DB_PORT=5432
