@@ -3,5 +3,6 @@ from django.urls import path
 from game import views
 
 urlpatterns = [
-    path("", views.gamePage, name="game")
+    path("", views.lobby, name="lobby"),
+    path("game/", views.gamePage, name="game")
 ]

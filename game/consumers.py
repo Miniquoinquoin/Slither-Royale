@@ -5,6 +5,7 @@ import os
 
 import numpy as np
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
+from django.template.loader import render_to_string
 
 from core.config import Config
 from core.game import Game
@@ -61,3 +62,43 @@ class GameConsumer(AsyncJsonWebsocketConsumer):
             if not state.alive[PLAYER]:
                 game = Game(config, seed=np.random.randint(0, 2**32 - 1))
             await asyncio.sleep(TICK_SECONDS)
+
+
+class LobbyConsumer(AsyncJsonWebsocketConsumer):
+    group = "lobby"
+    players = []
+    usernames = None
+
+    async def connect(self):
+        """Handle a new WebSocket connection to the lobby."""
+        user = self.scope["user"]
+        if not user.is_authenticated:
+            await self.close()
+            return
+        self.usernames = user.get_username()
+        await self.channel_layer.group_add(self.group, self.channel_name)
+        await self.accept()
+        self.players.append(self.usernames)
+        await self.broadcast()
+
+
+    async def disconnect(self, close_code):
+        if self.usernames is None:
+            return
+        await self.channel_layer.group_discard(self.group, self.channel_name)
+        self.players.remove(self.usernames)
+        await self.broadcast()
+
+    async def broadcast(self):
+        """Broadcast the current list of players to all clients in the lobby."""
+        await self.channel_layer.group_send(
+            self.group,
+            {
+                "type": "lobby.update",
+                "players": self.players,
+            },
+        )
+
+    async def lobby_update(self, event):
+        """Send the updated list of players to the client."""
+        await self.send(text_data=render_to_string("players.html", event))
