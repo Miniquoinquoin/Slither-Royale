@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lobby</title>
+    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4"></script>
+    <script src="https://cdn.jsdelivr.net/npm/htmx-ext-ws@2.0.2"></script>
+</head>
+<body>
+    <div class="lobby-container">
+        <h1>Hello {{user.username}}</h1>
+        <p>Player in lobby</p>
+        
+        <div hx-ext="ws" ws-connect="/ws/lobby/">
+            <ul id="players"></ul>
+        </div>
+        <a href="{% url 'game' %}">Démarrer le jeu</a>
+    </div>
+
+    
+</body>
+</html>

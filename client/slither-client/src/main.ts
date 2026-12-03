@@ -1,6 +1,9 @@
 import { Application, Graphics } from "pixi.js";
-// import { state } from './GameSocket';
-import { previous, state, receivedAt } from "./GameSocket";
+import { previous, state, receivedAt, sendAngle } from "./GameSocket";
+
+const MAP_RADIUS = 60; // ponytail: copie de Config.map_radius, à envoyer par le serveur si ça change
+const SNAKE_RADIUS = 1; // Config.radius
+const VIEW_RADIUS = 18;
 
 (async () => {
   const app = new Application();
@@ -13,48 +16,78 @@ import { previous, state, receivedAt } from "./GameSocket";
   const DURATION = 50;
   app.stage.addChild(g);
 
+  const scale = () =>
+    Math.min(app.screen.width, app.screen.height) / (2 * VIEW_RADIUS);
+  const toScreen = (x: number, y: number): [number, number] => [
+    app.screen.width / 2 + (x - camera.x) * scale(),
+    app.screen.height / 2 + (y - camera.y) * scale(),
+  ];
+
+  const lerp = (start: number, end: number, t: number): number => 
+  start + (end - start) * t;
+
+  const getSegmentPos = (
+    snakeId: number,
+    segId: number,
+    alpha: number,
+  ): [number, number] => {
+    const [currX, currY] = state!.body[snakeId][segId];
+
+    if (previous) {
+      const [prevX, prevY] = previous.body[snakeId][segId];
+      return [lerp(prevX, currX, alpha), lerp(prevY, currY, alpha)];
+    } else {
+      return [currX, currY];
+    }
+  };
+
+  const camera = { x: 0, y: 0 };
+  const PLAYER_INDEX = 0;
+
   app.ticker.add(() => {
     if (!state) return;
     const alpha = Math.min(1, (performance.now() - receivedAt) / DURATION);
-    console.log(alpha);
     g.clear();
-    // for (const snake of state.snakes) {
-    //   for (let i = snake.pts.length - 2; i >= 0; i -= 2) {
-    //     g.circle(snake.pts[i], snake.pts[i + 1], snake.r).fill(color);
-    //   }
-    // }
 
-    for (const snake of state.snakes) {
-      const prev = previous?.snakes.find((s) => s.id === snake.id);
-      for (let i = snake.pts.length - 2; i >= 0; i -= 2) {
-        let x = snake.pts[i];
-        let y = snake.pts[i + 1];
+    if (state.alive[PLAYER_INDEX]) {
+      const [x, y] = getSegmentPos(PLAYER_INDEX, 0, alpha);
+      camera.x = x;
+      camera.y = y;
+    }
+    
+    const [X, Y] = toScreen(0, 0);
+    g.circle(X, Y, state.zone_radius * scale()).stroke({
+      color: 0x334155,
+      width: 2,
+    });
 
-        if (prev && i + 1 < prev.pts.length) {
-          x = prev.pts[i] + (x - prev.pts[i]) * alpha;
-          y = prev.pts[i + 1] + (y - prev.pts[i + 1]) * alpha;
+    for (let i = 0; i < state.body.length; i++) {
+      if (!state.alive[i]) continue;
+
+      const snake = state.body[i];
+      const prev = previous?.body[i];
+
+      for (let j = 0; j < snake.length; j++) {
+        let [x, y] = snake[j];
+        if (prev) {
+          x = prev[j][0] + (x - prev[j][0]) * alpha;
+          y = prev[j][1] + (y - prev[j][1]) * alpha;
         }
-        g.circle(x, y, snake.r).fill(color);
+        const p = toScreen(x, y);
+        g.circle(p[0], p[1], SNAKE_RADIUS * scale()).fill(
+          i === 0 ? color : 0x60a5fa,
+        );
       }
     }
   });
 
-  const head = new Graphics().circle(0, 0, 20).fill(0x4ade80);
-  head.position.set(app.screen.width / 2, app.screen.height / 2);
-
-  app.stage.addChild(head);
-
-  const mouse = { x: head.x, y: head.y };
+  const mouse = { x: 0, y: 0 };
   window.addEventListener("pointermove", (e) => {
     mouse.x = e.clientX;
     mouse.y = e.clientY;
   });
 
-  const SPEED = 200;
-  app.ticker.add((ticker) => {
-    const dt = ticker.deltaMS / 1000;
-    const angle = Math.atan2(mouse.y - head.y, mouse.x - head.x);
-    head.x += Math.cos(angle) * SPEED * dt;
-    head.y += Math.sin(angle) * SPEED * dt;
-  });
+  app.ticker.add(() =>
+    sendAngle(Math.atan2(mouse.y - app.screen.height / 2, mouse.x - app.screen.width / 2)),
+  );
 })();
