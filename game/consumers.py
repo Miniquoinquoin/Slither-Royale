@@ -52,7 +52,7 @@ class GameConsumer(AsyncJsonWebsocketConsumer):
     async def game_loop(self):
         """Main game loop that updates the game state and sends it to the client."""
         config = Config()
-        game = Game(config, seed=np.random.randint(0, 2**32 - 1))
+        game = Game(config, seed=np.random.randint(0, 2**31 - 1))
         while True:
             actions = np.zeros(config.n_snakes, dtype=np.float32)
             if self.target_angle is not None:
