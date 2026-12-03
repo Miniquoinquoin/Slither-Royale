@@ -1,7 +1,7 @@
 import asyncio
 import math
-from dataclasses import fields
 import os
+from dataclasses import fields
 
 import numpy as np
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
