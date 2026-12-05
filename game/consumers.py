@@ -3,7 +3,6 @@ import math
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.template.loader import render_to_string
 
-
 import game.match as matches
 
 

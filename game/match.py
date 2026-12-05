@@ -1,13 +1,13 @@
-import os
-from channels.layers import get_channel_layer
 import asyncio
-import numpy as np
+import os
 from dataclasses import fields
+
+import numpy as np
+from channels.layers import get_channel_layer
 
 from core.config import Config
 from core.game import Game
 from core.state import GameState, wrap_angle
-
 
 TICK_SECONDS = float(os.getenv("TICK_SECONDS", 0.05))
 
