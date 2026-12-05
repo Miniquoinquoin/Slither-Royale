@@ -25,7 +25,7 @@ class Match:
         players = list(dict.fromkeys(usernames))[:self.config.n_snakes]
         self.slots = {player: i for i, player in enumerate(players)}
         self.target_angles = {}
-        self.game = Game(self.config, seed=np.random.randint(0, 2**32 - 1))
+        self.game = Game(self.config, seed=np.random.randint(0, 2**31 - 1))
         self.over = False
 
     def step(self):

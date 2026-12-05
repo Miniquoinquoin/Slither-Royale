@@ -1,8 +1,8 @@
 import { Application, Graphics } from "pixi.js";
 import { previous, state, receivedAt, sendAngle } from "./GameSocket";
 
-const MAP_RADIUS = 60; // ponytail: copie de Config.map_radius, à envoyer par le serveur si ça change
 const SNAKE_RADIUS = 1; // Config.radius
+const VIEW_RADIUS = 18;
 
 let finished = false;
 
@@ -46,16 +46,31 @@ function showGameOver(s: NonNullable<typeof state>) {
   app.stage.addChild(g);
 
   const scale = () =>
-    Math.min(app.screen.width, app.screen.height) / (2 * MAP_RADIUS);
+    Math.min(app.screen.width, app.screen.height) / (2 * VIEW_RADIUS);
   const toScreen = (x: number, y: number): [number, number] => [
-    app.screen.width / 2 + x * scale(),
-    app.screen.height / 2 + y * scale(),
+    app.screen.width / 2 + (x - camera.x) * scale(),
+    app.screen.height / 2 + (y - camera.y) * scale(),
   ];
 
-  let headScreen: [number, number] = [
-    app.screen.width / 2,
-    app.screen.height / 2,
-  ];
+  const lerp = (start: number, end: number, t: number): number =>
+    start + (end - start) * t;
+
+  const getSegmentPos = (
+    snakeId: number,
+    segId: number,
+    alpha: number,
+  ): [number, number] => {
+    const [currX, currY] = state!.body[snakeId][segId];
+
+    if (previous) {
+      const [prevX, prevY] = previous.body[snakeId][segId];
+      return [lerp(prevX, currX, alpha), lerp(prevY, currY, alpha)];
+    } else {
+      return [currX, currY];
+    }
+  };
+
+  const camera = { x: 0, y: 0 };
 
   app.ticker.add(() => {
     if (!state) return;
@@ -66,6 +81,13 @@ function showGameOver(s: NonNullable<typeof state>) {
 
     const alpha = Math.min(1, (performance.now() - receivedAt) / DURATION);
     g.clear();
+
+    if (state.slot !== null && state.alive[state.slot]) {
+      const [x, y] = getSegmentPos(state.slot, 0, alpha);
+      camera.x = x;
+      camera.y = y;
+    }
+
     const [X, Y] = toScreen(0, 0);
     g.circle(X, Y, state.zone_radius * scale()).stroke({
       color: 0x334155,
@@ -85,7 +107,6 @@ function showGameOver(s: NonNullable<typeof state>) {
           y = prev[j][1] + (y - prev[j][1]) * alpha;
         }
         const p = toScreen(x, y);
-        if (i === state.slot && j === 0) headScreen = p;
         g.circle(p[0], p[1], SNAKE_RADIUS * scale()).fill(
           i === state.slot ? color : 0x60a5fa,
         );
@@ -99,8 +120,14 @@ function showGameOver(s: NonNullable<typeof state>) {
     mouse.y = e.clientY;
   });
 
+  // The camera is centered on the player's head, so aim from the screen center.
   app.ticker.add(() => {
     if (!state || state.slot === null) return;
-    sendAngle(Math.atan2(mouse.y - headScreen[1], mouse.x - headScreen[0]));
+    sendAngle(
+      Math.atan2(
+        mouse.y - app.screen.height / 2,
+        mouse.x - app.screen.width / 2,
+      ),
+    );
   });
 })();
