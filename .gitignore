@@ -9,6 +9,7 @@ db.sqlite3
 __pycache__/
 core/__pycache__/
 tests/__pycache__/
+server/__pycache__/
 slither_royale.egg-info/
 *.py[cod]
 
@@ -18,3 +19,4 @@ test.ipynb
 
 # Node modules
 node_modules/
+.vite/
