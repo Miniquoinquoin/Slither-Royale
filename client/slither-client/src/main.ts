@@ -50,9 +50,9 @@ const SNAKE_RADIUS = 1; // Config.radius
           y = prev[j][1] + (y - prev[j][1]) * alpha;
         }
         const p = toScreen(x, y);
-        if (i === 0 && j === 0) headScreen = p;
+        if (i === state.slot && j === 0) headScreen = p;
         g.circle(p[0], p[1], SNAKE_RADIUS * scale()).fill(
-          i === 0 ? color : 0x60a5fa,
+          i === state.slot ? color : 0x60a5fa,
         );
       }
     }
@@ -64,7 +64,8 @@ const SNAKE_RADIUS = 1; // Config.radius
     mouse.y = e.clientY;
   });
 
-  app.ticker.add(() =>
-    sendAngle(Math.atan2(mouse.y - headScreen[1], mouse.x - headScreen[0])),
-  );
+  app.ticker.add(() => {
+    if (!state || state.slot === null) return;
+    sendAngle(Math.atan2(mouse.y - headScreen[1], mouse.x - headScreen[0]));
+  });
 })();

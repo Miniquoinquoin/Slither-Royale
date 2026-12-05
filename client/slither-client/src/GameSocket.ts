@@ -7,6 +7,7 @@ type GameState = {
   death_tick: number[];
   killer: number[];
   zone_radius: number;
+  slot: number | null;
 };
 
 export let previous: GameState | null = null;
@@ -17,7 +18,7 @@ const proto = location.protocol === "https:" ? "wss" : "ws";
 const ws = new WebSocket(`${proto}://${location.host}/ws/game/`);
 
 ws.onopen = () => console.log("[ws] connecté");
-ws.onclose = () => console.log("[ws] fermé");
+ws.onclose = () => (location.href = "/");
 ws.onmessage = (event) => {
   previous = state;
   state = JSON.parse(event.data);

@@ -39,6 +39,7 @@ class Match:
     async def run(self):
         """Run the game loop until the game is over."""
         layer = get_channel_layer()
+        await asyncio.sleep(3)
         while not self.over:
             state = self.step()
             await layer.group_send(
