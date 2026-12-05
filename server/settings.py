@@ -152,5 +152,5 @@ CELERY_TIMEZONE = TIME_ZONE
 
 
 #Authentication settings
-LOGIN_REDIRECT_URL = 'game'
+LOGIN_REDIRECT_URL = 'lobby'
 LOGOUT_REDIRECT_URL = 'login'

@@ -19,7 +19,8 @@ class GameConsumer(AsyncJsonWebsocketConsumer):
             return
         current = matches.current
         if current is None or current.over:
-            current = matches.start([user.get_username()])
+            await self.close()
+            return
         self.match = current
         self.slot = self.match.slots.get(user.get_username())
         await self.channel_layer.group_add(self.match.group, self.channel_name)
@@ -93,3 +94,21 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
     async def lobby_update(self, event):
         """Send the updated list of players to the client."""
         await self.send(text_data=render_to_string("players.html", event))
+
+    async def receive_json(self, content):
+        """Handle incoming JSON messages from the WebSocket."""
+        if content.get("action") != "start":
+            return
+        if matches.current and not matches.current.over:
+            return
+        matches.start(self.players)
+        await self.channel_layer.group_send(
+            self.group,
+            {
+                "type": "lobby.start",
+            },
+        )
+
+    async def lobby_start(self, event):
+        """Notify the client that the game has started."""
+        await self.send(text_data="start")

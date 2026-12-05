@@ -14,9 +14,20 @@
         
         <div hx-ext="ws" ws-connect="/ws/lobby/">
             <ul id="players"></ul>
+            <form ws-send>
+                <input type="hidden" name="action" value="start">
+                <button type="submit">Démarrer la partie</button>
+            </form>
         </div>
-        <a href="{% url 'game' %}">Démarrer le jeu</a>
     </div>
+
+    <script>
+        document.addEventListener('htmx:wsBeforeMessage', (event) => {
+            if (event.detail.message === "start") {
+                location.href = "{% url 'game' %}";
+            }
+        });
+    </script>
 
     
 </body>
