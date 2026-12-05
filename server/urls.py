@@ -3,7 +3,7 @@ from django.urls import include, path
 
 
 def crash(request):
-    raise Exception("Crash test 500")
+    raise RuntimeError("Crash test 500")
 
 urlpatterns = [
     path("", include("game.urls")),

@@ -9,7 +9,7 @@ from core.config import Config
 from core.game import Game
 from core.state import GameState, wrap_angle
 
-TICK_SECONDS = float(os.getenv("TICK_SECONDS", 0.05))
+TICK_SECONDS = float(os.getenv("TICK_SECONDS", "0.05"))
 
 def serialize(state : GameState) -> dict:
     """Convert a GameState to a JSON-serializable dictionary."""

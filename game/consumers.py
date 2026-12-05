@@ -1,4 +1,5 @@
 import math
+from typing import ClassVar
 
 from channels.generic.websocket import AsyncJsonWebsocketConsumer
 from django.template.loader import render_to_string
@@ -57,7 +58,7 @@ class GameConsumer(AsyncJsonWebsocketConsumer):
 
 class LobbyConsumer(AsyncJsonWebsocketConsumer):
     group = "lobby"
-    players = []
+    players: ClassVar[list[str]] = []
     usernames = None
 
     async def connect(self):
