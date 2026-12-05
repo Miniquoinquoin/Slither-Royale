@@ -1,15 +1,17 @@
 from django.contrib import admin
 from django.urls import include, path
+from django.views.generic import RedirectView
 
 
 def crash(request):
-    raise Exception("Crash test 500")
+    raise RuntimeError("Crash test 500")
 
 urlpatterns = [
-    path("", include("game.urls")),
+    path("game/", include("game.urls")),
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("accounts/", include("django.contrib.auth.urls")),
     path("crash-500-test/", crash),
+    path("", RedirectView.as_view(url="/game/")),
 ]
 

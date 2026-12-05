@@ -1,9 +1,38 @@
 import { Application, Graphics } from "pixi.js";
 import { previous, state, receivedAt, sendAngle } from "./GameSocket";
 
-const MAP_RADIUS = 60; // ponytail: copie de Config.map_radius, à envoyer par le serveur si ça change
 const SNAKE_RADIUS = 1; // Config.radius
 const VIEW_RADIUS = 18;
+
+let finished = false;
+
+function showGameOver(s: NonNullable<typeof state>) {
+  finished = true;
+  const winner = s.winner;
+  const banner = document.createElement("div");
+  if (s.slot !== null && s.alive[s.slot]) {
+    banner.textContent = "Victoire !";
+  } else if (winner === null) {
+    banner.textContent = "Egalité !";
+  } else {
+    banner.textContent = `Joueur ${s.winner} a gagné !`;
+  }
+  banner.style.cssText = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.7);
+    text-align: center;
+    padding: 1rem 2rem;
+    border-radius: 1rem;
+    z-index: 1000;
+  `;
+  document.body.appendChild(banner);
+  setTimeout(() => (location.href = "/"), 3000);
+}
 
 (async () => {
   const app = new Application();
@@ -23,8 +52,8 @@ const VIEW_RADIUS = 18;
     app.screen.height / 2 + (y - camera.y) * scale(),
   ];
 
-  const lerp = (start: number, end: number, t: number): number => 
-  start + (end - start) * t;
+  const lerp = (start: number, end: number, t: number): number =>
+    start + (end - start) * t;
 
   const getSegmentPos = (
     snakeId: number,
@@ -42,19 +71,23 @@ const VIEW_RADIUS = 18;
   };
 
   const camera = { x: 0, y: 0 };
-  const PLAYER_INDEX = 0;
 
   app.ticker.add(() => {
     if (!state) return;
+
+    if (state.over && !finished) {
+      showGameOver(state);
+    }
+
     const alpha = Math.min(1, (performance.now() - receivedAt) / DURATION);
     g.clear();
 
-    if (state.alive[PLAYER_INDEX]) {
-      const [x, y] = getSegmentPos(PLAYER_INDEX, 0, alpha);
+    if (state.slot !== null && state.alive[state.slot]) {
+      const [x, y] = getSegmentPos(state.slot, 0, alpha);
       camera.x = x;
       camera.y = y;
     }
-    
+
     const [X, Y] = toScreen(0, 0);
     g.circle(X, Y, state.zone_radius * scale()).stroke({
       color: 0x334155,
@@ -75,7 +108,7 @@ const VIEW_RADIUS = 18;
         }
         const p = toScreen(x, y);
         g.circle(p[0], p[1], SNAKE_RADIUS * scale()).fill(
-          i === 0 ? color : 0x60a5fa,
+          i === state.slot ? color : 0x60a5fa,
         );
       }
     }
@@ -87,7 +120,14 @@ const VIEW_RADIUS = 18;
     mouse.y = e.clientY;
   });
 
-  app.ticker.add(() =>
-    sendAngle(Math.atan2(mouse.y - app.screen.height / 2, mouse.x - app.screen.width / 2)),
-  );
+  // The camera is centered on the player's head, so aim from the screen center.
+  app.ticker.add(() => {
+    if (!state || state.slot === null) return;
+    sendAngle(
+      Math.atan2(
+        mouse.y - app.screen.height / 2,
+        mouse.x - app.screen.width / 2,
+      ),
+    );
+  });
 })();

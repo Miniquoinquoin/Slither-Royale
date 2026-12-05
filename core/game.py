@@ -145,3 +145,11 @@ class Game:
         self._snake_out_of_bounds()
         self.state.tick += 1
         return self.state.copy()
+
+    def is_over(self) -> bool:
+        """Check if the game is over.
+
+        Returns:
+            bool: True if the game is over (0 or 1 snakes alive or game tick is less than max ticks), False otherwise.
+        """
+        return bool(self.state.alive.sum() <= 1 or self.state.tick >= self.config.max_ticks)
