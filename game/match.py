@@ -39,7 +39,6 @@ class Match:
     async def run(self):
         """Run the game loop until the game is over."""
         layer = get_channel_layer()
-        await asyncio.sleep(3)
         while not self.over:
             state = self.step()
             self.over = self.game.is_over()
@@ -47,12 +46,25 @@ class Match:
                 self.group,
                 {
                     "type": "match.state",
-                    "state":  {**serialize(state), "over": self.over},
+                    "state":  {
+                        **serialize(state),
+                        "over": self.over,
+                        "winner": self.winner(state),
+                    },
                 },
             )
             await asyncio.sleep(TICK_SECONDS)
 
-
+    def winner(self, state):
+        """Give the name of the winning player, or None if the game is not over."""
+        if not self.over:
+            return None
+        alive = np.flatnonzero(state.alive)
+        if len(alive) == 0:
+            return None
+        winner_slot = alive[0]
+        names = {slot: name for name, slot in self.slots.items()}
+        return names.get(winner_slot, f"Bot {winner_slot}")
 
 current = None
 

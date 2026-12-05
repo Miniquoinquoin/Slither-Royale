@@ -8,14 +8,14 @@ let finished = false;
 
 function showGameOver(s: NonNullable<typeof state>) {
   finished = true;
-  const winner = s.alive.indexOf(true);
+  const winner = s.winner;
   const banner = document.createElement("div");
-  if (winner === s.slot) {
+  if (s.slot !== null && s.alive[s.slot]) {
     banner.textContent = "Victoire !";
-  } else if (winner === -1) {
+  } else if (winner === null) {
     banner.textContent = "Egalité !";
   } else {
-    banner.textContent = `Joueur ${winner + 1} a gagné !`;
+    banner.textContent = `Joueur ${s.winner} a gagné !`;
   }
   banner.style.cssText = `
     position: fixed;

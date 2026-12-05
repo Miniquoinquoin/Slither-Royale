@@ -9,6 +9,7 @@ type GameState = {
   zone_radius: number;
   slot: number | null;
   over: boolean;
+  winner: string | null;
 };
 
 export let previous: GameState | null = null;
