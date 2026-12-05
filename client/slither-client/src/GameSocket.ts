@@ -8,6 +8,7 @@ type GameState = {
   killer: number[];
   zone_radius: number;
   slot: number | null;
+  over: boolean;
 };
 
 export let previous: GameState | null = null;

@@ -42,15 +42,14 @@ class Match:
         await asyncio.sleep(3)
         while not self.over:
             state = self.step()
+            self.over = self.game.is_over()
             await layer.group_send(
                 self.group,
                 {
                     "type": "match.state",
-                    "state": serialize(state),
+                    "state":  {**serialize(state), "over": self.over},
                 },
             )
-            if self.game.is_over():
-                self.over = True
             await asyncio.sleep(TICK_SECONDS)
 
 

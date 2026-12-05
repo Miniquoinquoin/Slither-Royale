@@ -4,6 +4,36 @@ import { previous, state, receivedAt, sendAngle } from "./GameSocket";
 const MAP_RADIUS = 60; // ponytail: copie de Config.map_radius, à envoyer par le serveur si ça change
 const SNAKE_RADIUS = 1; // Config.radius
 
+let finished = false;
+
+function showGameOver(s: NonNullable<typeof state>) {
+  finished = true;
+  const winner = s.alive.indexOf(true);
+  const banner = document.createElement("div");
+  if (winner === s.slot) {
+    banner.textContent = "Victoire !";
+  } else if (winner === -1) {
+    banner.textContent = "Egalité !";
+  } else {
+    banner.textContent = `Joueur ${winner + 1} a gagné !`;
+  }
+  banner.style.cssText = `
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3rem;
+    color: white;
+    background-color: rgba(0, 0, 0, 0.7);
+    text-align: center;
+    padding: 1rem 2rem;
+    border-radius: 1rem;
+    z-index: 1000;
+  `;
+  document.body.appendChild(banner);
+  setTimeout(() => (location.href = "/"), 3000);
+}
+
 (async () => {
   const app = new Application();
   await app.init({ resizeTo: window, background: 0x0b0f1a, antialias: true });
@@ -29,6 +59,11 @@ const SNAKE_RADIUS = 1; // Config.radius
 
   app.ticker.add(() => {
     if (!state) return;
+
+    if (state.over && !finished) {
+      showGameOver(state);
+    }
+
     const alpha = Math.min(1, (performance.now() - receivedAt) / DURATION);
     g.clear();
     const [X, Y] = toScreen(0, 0);
