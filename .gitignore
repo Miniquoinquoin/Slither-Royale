@@ -20,3 +20,6 @@ test.ipynb
 # Node modules
 node_modules/
 .vite/
+
+# Brainstorm mockups / plan workspace for css
+.superpowers/
