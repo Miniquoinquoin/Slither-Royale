@@ -58,7 +58,7 @@ class GameConsumer(AsyncJsonWebsocketConsumer):
 
 class LobbyConsumer(AsyncJsonWebsocketConsumer):
     group = "lobby"
-    players: ClassVar[list[str]] = []
+    players: ClassVar[set[str]] = set()
     usernames = None
 
     async def connect(self):
@@ -70,7 +70,7 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
         self.usernames = user.get_username()
         await self.channel_layer.group_add(self.group, self.channel_name)
         await self.accept()
-        self.players.append(self.usernames)
+        self.players.add(self.usernames)
         await self.broadcast()
 
 
@@ -78,7 +78,7 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
         if self.usernames is None:
             return
         await self.channel_layer.group_discard(self.group, self.channel_name)
-        self.players.remove(self.usernames)
+        self.players.discard(self.usernames)
         await self.broadcast()
 
     async def broadcast(self):
@@ -87,7 +87,7 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
             self.group,
             {
                 "type": "lobby.update",
-                "players": self.players,
+                "players": sorted(self.players),
             },
         )
 
@@ -101,7 +101,7 @@ class LobbyConsumer(AsyncJsonWebsocketConsumer):
             return
         if matches.current and not matches.current.over:
             return
-        matches.start(self.players)
+        matches.start(sorted(self.players))
         await self.channel_layer.group_send(
             self.group,
             {
