@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <title>Slither Royale</title>
+</head>
+
+<body>
+    <h1>Slither Royale</h1>
+    {% if user.is_authenticated %}
+    <p>Bonjour {{ user.username }} !</p>
+    <p><a href="{% url 'lobby' %}">Jouer</a></p>
+    {% else %}
+    <p><a href="{% url 'login' %}">Se connecter</a> · <a href="{% url 'register' %}">Créer un compte</a></p>
+    {% endif %}
+</body>
+
+</html>
