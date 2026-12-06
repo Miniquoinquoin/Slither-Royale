@@ -1,19 +1,16 @@
-<!doctype html>
-<html lang="fr">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="utf-8">
-    <title>Slither Royale</title>
-</head>
-
-<body>
-    <h1>Slither Royale</h1>
-    {% if user.is_authenticated %}
-    <p>Bonjour {{ user.username }} !</p>
-    <p><a href="{% url 'lobby' %}">Jouer</a></p>
-    {% else %}
-    <p><a href="{% url 'login' %}">Se connecter</a> · <a href="{% url 'register' %}">Créer un compte</a></p>
-    {% endif %}
-</body>
-
-</html>
+{% block content %}
+<h1 class="title">Slither Royale</h1>
+{% if user.is_authenticated %}
+<nav class="actions">
+    <a class="btn btn--primary" href="{% url 'lobby' %}">Jouer</a>
+</nav>
+<p class="whoami">connecté : {{ user.username }}</p>
+{% else %}
+<nav class="actions">
+    <a class="btn btn--primary" href="{% url 'login' %}">Se connecter</a>
+    <a class="btn btn--ghost" href="{% url 'register' %}">Créer un compte</a>
+</nav>
+{% endif %}
+{% endblock %}
