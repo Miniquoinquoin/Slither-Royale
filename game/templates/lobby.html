@@ -1,34 +1,36 @@
-<!DOCTYPE html>
-<html lang="fr">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Lobby</title>
-    <script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4"></script>
-    <script src="https://cdn.jsdelivr.net/npm/htmx-ext-ws@2.0.2"></script>
-</head>
-<body>
-    <div class="lobby-container">
-        <h1>Hello {{user.username}}</h1>
-        <p>Player in lobby</p>
-        
-        <div hx-ext="ws" ws-connect="/ws/lobby/">
-            <ul id="players"></ul>
-            <form ws-send>
-                <input type="hidden" name="action" value="start">
-                <button type="submit">Démarrer la partie</button>
-            </form>
-        </div>
+{% extends "base.html" %}
+
+{% block title %}Lobby{% endblock %}
+{% block body_class %}page--form{% endblock %}
+{% block bg_mode %}calm{% endblock %}
+
+{% block head %}
+<script src="https://cdn.jsdelivr.net/npm/htmx.org@2.0.4"></script>
+<script src="https://cdn.jsdelivr.net/npm/htmx-ext-ws@2.0.2"></script>
+{% endblock %}
+
+{% block content %}
+<section class="lobby-container">
+    <h1 class="title">Lobby</h1>
+    <p class="whoami">connecté : {{ user.username }}</p>
+    <p class="list-label">Player in lobby</p>
+
+    <div hx-ext="ws" ws-connect="/ws/lobby/">
+        <ul id="players"></ul>
+        <form ws-send>
+            <input type="hidden" name="action" value="start">
+            <button class="btn btn--primary" type="submit">Démarrer la partie</button>
+        </form>
     </div>
+</section>
+{% endblock %}
 
-    <script>
-        document.addEventListener('htmx:wsBeforeMessage', (event) => {
-            if (event.detail.message === "start") {
-                location.href = "{% url 'game' %}";
-            }
-        });
-    </script>
-
-    
-</body>
-</html>
+{% block scripts %}
+<script>
+    document.addEventListener('htmx:wsBeforeMessage', (event) => {
+        if (event.detail.message === "start") {
+            location.href = "{% url 'game' %}";
+        }
+    });
+</script>
+{% endblock %}

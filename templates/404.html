@@ -1,15 +1,11 @@
-<!doctype html>
-<html lang="fr">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="utf-8">
-    <title>Page introuvable</title>
-</head>
+{% block title %}Page introuvable{% endblock %}
 
-<body>
-    <h1>404 : page introuvable</h1>
-    <p>Rien à l'adresse <code>{{ request_path }}</code>.</p>
-    <p><a href="/">Retour à l'accueil</a></p>
-</body>
-
-</html>
+{% block content %}
+<h1 class="title">404 : page introuvable</h1>
+<p class="page-msg">Rien à l'adresse <code>{{ request_path }}</code>.</p>
+<nav class="actions">
+    <a class="btn btn--primary" href="/">Retour à l'accueil</a>
+</nav>
+{% endblock %}

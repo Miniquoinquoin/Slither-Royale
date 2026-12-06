@@ -1,15 +1,11 @@
-<!doctype html>
-<html lang="fr">
+{% extends "base.html" %}
 
-<head>
-    <meta charset="utf-8">
-    <title>Erreur serveur</title>
-</head>
+{% block title %}Erreur serveur{% endblock %}
 
-<body>
-    <h1>500 : erreur serveur</h1>
-    <p>Un problème est survenu coté serveur. Réessaie dans un instant.</p>
-    <p><a href="/">Retour à l'accueil</a></p>
-</body>
-
-</html>
+{% block content %}
+<h1 class="title">500 : erreur serveur</h1>
+<p class="page-msg">Un problème est survenu coté serveur. Réessaie dans un instant.</p>
+<nav class="actions">
+    <a class="btn btn--primary" href="/">Retour à l'accueil</a>
+</nav>
+{% endblock %}

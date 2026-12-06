@@ -1,18 +1,17 @@
-<!doctype html>
-<html lang="fr">
-<head>
-    <meta charset="utf-8">
-    <title>Créer un compte</title>
-</head>
-<body>
-    <h1>Créer un compte</h1>
+{% extends "base.html" %}
 
-    <form method="post">
-        {% csrf_token %}
-        {{ form.as_p }}
-        <button type="submit">S’inscrire</button>
-    </form>
+{% block title %}Créer un compte{% endblock %}
+{% block body_class %}page--form{% endblock %}
+{% block bg_mode %}calm{% endblock %}
 
-    <p><a href="{% url 'login' %}">Déjà un compte ? Se connecter</a></p>
-</body>
-</html>
+{% block content %}
+<h1 class="title">Créer un compte</h1>
+
+<form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button class="btn btn--primary" type="submit">S’inscrire</button>
+</form>
+
+<p><a class="link-alt" href="{% url 'login' %}">Déjà un compte ? Se connecter</a></p>
+{% endblock %}
