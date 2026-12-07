@@ -8,7 +8,9 @@ RUN npm run build
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
-    PYTHONDONTWRITEBYTECODE=1
+    PYTHONDONTWRITEBYTECODE=1 \
+    PIP_NO_CACHE_DIR=1 \
+    PIP_DISABLE_PIP_VERSION_CHECK=1
 
 WORKDIR /app
 
@@ -23,6 +25,11 @@ RUN pip install -e .
 COPY manage.py manage.py
 COPY templates/ templates/
 COPY --from=client /client/dist client/slither-client/dist
+
+RUN useradd --create-home app \
+    && mkdir -p staticfiles media \
+    && chown app staticfiles media
+USER app
 
 COPY docker/entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
