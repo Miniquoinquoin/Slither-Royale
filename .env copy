@@ -6,7 +6,7 @@ DB_PASSWORD=slither_dev
 DB_HOST=localhost
 DB_PORT=5432
 
-DEBUG=True
+DEBUG=False
 
 # TODO: remove (post 8 dec)
 DJANGO_SUPERUSER_USERNAME=admin

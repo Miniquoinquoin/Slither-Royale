@@ -13,6 +13,7 @@ services:
       interval: 5s
       timeout: 3s
       retries: 10
+    restart: unless-stopped
 
   web:
     build: .
@@ -23,6 +24,7 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-slither_dev}
       DB_HOST: db
       DB_PORT: 5432
+      DEBUG: ${DEBUG:-False}
     volumes:
       - static:/app/staticfiles
       - media:/app/media
@@ -35,6 +37,7 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    restart: unless-stopped
 
   caddy:
     image: caddy:2-alpine
@@ -47,6 +50,7 @@ services:
     depends_on:
       web:
         condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   pgdata:
