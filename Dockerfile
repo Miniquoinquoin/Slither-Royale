@@ -1,3 +1,10 @@
+FROM node:22-alpine AS client
+WORKDIR /client
+COPY client/slither-client/package.json client/slither-client/package-lock.json ./
+RUN npm ci
+COPY client/slither-client/ ./
+RUN npm run build
+
 FROM python:3.12-slim
 
 ENV PYTHONUNBUFFERED=1 \
@@ -15,6 +22,7 @@ RUN pip install -e .
 
 COPY manage.py manage.py
 COPY templates/ templates/
+COPY --from=client /client/dist client/slither-client/dist
 
 COPY docker/entrypoint.sh /entrypoint.sh
 ENTRYPOINT ["/entrypoint.sh"]
