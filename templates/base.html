@@ -1,0 +1,27 @@
+{% load static %}
+<!doctype html>
+<html lang="fr">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Slither Royale{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+SC:wght@500;700&family=Fraunces:ital,wght@1,400&family=IBM+Plex+Mono:wght@400;600&display=swap">
+    <link rel="stylesheet" href="{% static 'theme.css' %}">
+    {% block head %}{% endblock %}
+</head>
+
+<body class="{% block body_class %}{% endblock %}">
+    {% block background %}
+    <div id="arena-bg" data-mode="{% block bg_mode %}full{% endblock %}" aria-hidden="true"></div>
+    <script type="module" src="{% static 'background.js' %}"></script>
+    {% endblock %}
+    <main class="page">
+        {% block content %}{% endblock %}
+    </main>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

@@ -4,6 +4,8 @@ from django.views.generic import RedirectView
 from django.db import connection
 from django.http import HttpResponse
 
+from server import views
+
 
 def crash(request):
     """Liveness requeste to simulate an 500 error
@@ -31,11 +33,12 @@ def health(request):
 
 urlpatterns = [
     path("game/", include("game.urls")),
+    path("home/", views.home, name="home"),
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
     path("accounts/", include("django.contrib.auth.urls")),
     path("crash-500-test/", crash),
     path("health/", health),
-    path("", RedirectView.as_view(url="/game/")),
+    path("", RedirectView.as_view(url="/home/")),
 ]
 

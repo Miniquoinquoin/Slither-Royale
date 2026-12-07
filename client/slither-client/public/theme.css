@@ -1,0 +1,354 @@
+/* ==========================================================================
+   Slither Royale — "Terrarium" theme
+   Single stylesheet for every Django page. All colours live in :root;
+   background.js and main.ts read them from here.
+   ========================================================================== */
+
+/* 1. Tokens ---------------------------------------------------------------- */
+:root {
+    --bg-center: #13261c;
+    --bg-edge: #08110c;
+    --gold: #d4a64a;
+    --gold-16: rgba(212, 166, 74, .16);
+    --cream: #f1e3b5;
+    --sage: #a8b8a0;
+    --ink: #08110c;
+
+    --font-title: "Cormorant SC", Georgia, serif;
+    --font-mono: "IBM Plex Mono", monospace;
+    --font-accent: Fraunces, Georgia, serif;
+
+    /* animated background + game rendering */
+    --snake-palette: #d4a64a, #5f8f4e, #7aa05f, #b8863a, #8fb573, #c9b37a, #6e9a58, #a88a3f;
+    --snake-player: #f1e3b5;
+    --snake-scale: #06100a;
+    --snake-eye: #08110c;
+    --zone-inside-center: rgba(28, 54, 38, .92);
+    --zone-inside: rgba(19, 38, 28, .85);
+    --zone-inside-edge: rgba(22, 44, 32, .9);
+    --zone-outside: rgba(92, 34, 18, .26);
+    --zone-edge: rgb(210, 110, 70);
+    --zone-breath: rgb(241, 200, 140);
+    --cursor-glow: rgba(212, 166, 74, .12);
+    --grid-dot: rgba(143, 181, 115, .14);
+}
+
+/* 2. Base ------------------------------------------------------------------ */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    margin: 0;
+    min-height: 100%;
+}
+
+body {
+    color: var(--cream);
+    background: radial-gradient(ellipse at 50% 40%, var(--bg-center) 0%, var(--bg-edge) 78%) fixed;
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+}
+
+a {
+    color: inherit;
+}
+
+/* 3. Animated background layer (filled by background.js) ------------------ */
+#arena-bg {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+}
+
+#arena-bg canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+.page--form #arena-bg {
+    opacity: .6;
+    transition: opacity .6s ease, filter .6s ease;
+}
+
+.page--form:has(input:focus) #arena-bg {
+    opacity: .25;
+    filter: blur(2px);
+}
+
+/* 4. Layout ---------------------------------------------------------------- */
+.page {
+    position: relative;
+    z-index: 1;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 48px 24px;
+    text-align: center;
+}
+
+/* 5. Components ------------------------------------------------------------ */
+.title {
+    margin: 0;
+    font: 700 62px/1 var(--font-title);
+    letter-spacing: .14em;
+    color: var(--cream);
+    overflow-wrap: anywhere;
+}
+
+.actions {
+    display: flex;
+    gap: 14px;
+    margin-top: 34px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 12px 28px;
+    border: 0;
+    font: 600 13px/1.2 var(--font-mono);
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    clip-path: polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px);
+    transition: filter .2s ease, transform .2s ease;
+}
+
+.btn:hover {
+    filter: brightness(1.12);
+    transform: translateY(-1px);
+}
+
+.btn--primary {
+    background: var(--gold);
+    color: var(--ink);
+}
+
+.btn--ghost {
+    background: var(--gold-16);
+    color: var(--cream);
+}
+
+.page-msg {
+    margin: 18px 0 0;
+    font: 400 14px/1.6 var(--font-mono);
+    color: var(--sage);
+}
+
+.page-msg code {
+    color: var(--cream);
+}
+
+.whoami {
+    margin: 20px 0 0;
+    font: 400 11px var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sage);
+}
+
+/* 5b. Form pages (login, register, lobby) --------------------------------- */
+/* "Clearing": soft shadow behind the content, scales with the page height. */
+.page--form .page::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(ellipse 340px max(260px, 42%) at 50% 50%,
+            rgba(8, 17, 12, .88) 0%, rgba(8, 17, 12, .6) 55%, transparent 100%);
+}
+
+.page--form .title {
+    font-size: 38px;
+}
+
+.page--form form {
+    width: 260px;
+    max-width: 100%;
+    margin: 22px auto 0;
+    text-align: left;
+}
+
+.page--form form p {
+    margin: 0;
+}
+
+.page--form label {
+    display: block;
+    margin: 14px 0 6px;
+    font: 400 11px var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sage);
+}
+
+.page--form input:not([type="hidden"]) {
+    width: 100%;
+    padding: 9px 4px;
+    border: 0;
+    border-bottom: 1px solid rgba(212, 166, 74, .45);
+    border-radius: 0;
+    outline: none;
+    background: rgba(8, 17, 12, .75);
+    color: var(--cream);
+    font: 400 14px var(--font-mono);
+    transition: border-color .3s ease;
+}
+
+.page--form input:focus {
+    border-bottom-color: var(--gold);
+}
+
+/* The password rules <ul> closes Django's <p>, so browsers place it
+   directly under <form>, outside .helptext. */
+.page--form .helptext,
+.page--form .helptext ul,
+.page--form form > ul:not(.errorlist) {
+    display: block;
+    margin: 6px 0 0;
+    padding: 0 0 0 14px;
+    font: 400 11px/1.5 var(--font-mono);
+    color: var(--sage);
+}
+
+.page--form .helptext {
+    padding: 0;
+}
+
+.page--form .errorlist {
+    margin: 10px 0 0;
+    padding: 0;
+    list-style: none;
+    font: 400 12px/1.5 var(--font-mono);
+    color: var(--zone-edge);
+}
+
+.page--form form .btn {
+    display: block;
+    width: 100%;
+    margin-top: 24px;
+}
+
+.link-alt {
+    font: italic 400 14px var(--font-accent);
+    color: var(--cream);
+    text-decoration: none;
+    border-bottom: 1px solid rgba(241, 227, 181, .4);
+}
+
+.page--form .link-alt {
+    display: inline-block;
+    margin-top: 16px;
+}
+
+.list-label {
+    margin: 22px 0 0;
+    font: 400 11px var(--font-mono);
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--sage);
+}
+
+#players {
+    width: 260px;
+    max-width: 100%;
+    margin: 10px auto 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+    counter-reset: player;
+}
+
+#players li {
+    counter-increment: player;
+    display: flex;
+    gap: 14px;
+    padding: 8px 2px;
+    border-bottom: 1px solid rgba(212, 166, 74, .14);
+    font: 400 14px var(--font-mono);
+}
+
+#players li::before {
+    content: counter(player, decimal-leading-zero);
+    color: var(--gold);
+}
+
+/* 6. Game page (PixiJS appends its canvas to <body>) ---------------------- */
+.page--game,
+html:has(.page--game) {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+}
+
+.page--game {
+    cursor: crosshair;
+}
+
+.page--game .page {
+    display: none;
+}
+
+.page--game canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+}
+
+/* End-of-game banner, created by main.ts */
+.game-over {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(8, 17, 12, .55);
+    animation: game-over-in .8s ease both;
+}
+
+.game-over__title {
+    margin: 0;
+    padding: 0 24px;
+    font: 700 clamp(32px, 9vw, 58px)/1.1 var(--font-title);
+    letter-spacing: .14em;
+    text-align: center;
+    overflow-wrap: anywhere;
+    color: var(--cream);
+}
+
+@keyframes game-over-in {
+    from {
+        opacity: 0;
+    }
+}
+
+/* 7. Accessibility & responsive ------------------------------------------- */
+:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+    .title,
+    .page--form .title {
+        font-size: clamp(26px, 9vw, 40px);
+        letter-spacing: .08em;
+    }
+
+    .actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+}

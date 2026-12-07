@@ -24,3 +24,6 @@ node_modules/
 # Static root
 staticfiles/
 media/
+
+# Brainstorm mockups / plan workspace for css
+.superpowers/
