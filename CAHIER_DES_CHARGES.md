@@ -85,7 +85,7 @@ flowchart TD
 | `rl/` | Environnement d'entraînement, encodage des observations, récompenses, scripts de training, export des poids | `core/`, Gymnasium, Stable-Baselines3 (hors image Docker) |
 | `server/` | Projet Django : comptes, lobby, historique (pages HTMX), admin, et boucle de partie temps réel | `core/`, Django, Channels, PostgreSQL |
 | `client/` | Rendu PixiJS de la partie, capture de la souris, interpolation | - (parle au serveur en WebSocket) |
-| racine | `Dockerfile`, `docker-compose.yml`, `run.sh`, configuration nginx | Docker |
+| racine | `Dockerfile`, `docker-compose.yml`, `run.sh`, configuration Caddy | Docker |
 
 Le code de `client/` est en TypeScript, donc non évalué : il est volontairement réduit au rendu de la partie. Toute la logique (règles, validation des entrées, comptes, pages) reste en Python.
 
@@ -114,7 +114,7 @@ Chaque mécanique ajoutée coûte du temps de développement et rend l'entraîne
 
 **Livraison (critères Docker)**
 
-- `./run.sh` lance la stack : nginx (port 8080), Django sous Daphne, PostgreSQL.
+- `./run.sh` lance la stack : Caddy (port 8080), Django sous Daphne, PostgreSQL.
 - Au lancement : migrations appliquées, `collectstatic`, compte `admin` / `projetinfo1A` créé s'il n'existe pas.
 - Healthcheck sur `/health/`.
 - `README.md` de lancement et de test, avec le graphe des modèles à jour (`graph_models`).
@@ -203,11 +203,11 @@ Par ordre de priorité :
 
 | Retenu | Pourquoi | Écarté |
 | --- | --- | --- |
-| Docker Compose : nginx, Django, PostgreSQL | Imposé par les consignes. Une commande lance toute la stack, sur Linux comme sur macOS. | **Installation manuelle sur la VM Minet** (v1) : non reproductible sur la machine de l'enseignant. |
+| Docker Compose : Caddy, Django, PostgreSQL | Imposé par les consignes. Une commande lance toute la stack, sur Linux comme sur macOS. | **Installation manuelle sur la VM Minet** (v1) : non reproductible sur la machine de l'enseignant. |
 | Image construite sur place (option A) | `docker compose up` construit l'image depuis les sources : rien à publier, et l'image est native sur PC comme sur Mac. Le client PixiJS est compilé dans une étape de build Node séparée, absente de l'image finale. | **Image ghcr.io multi-architecture (option B)** : build croisé amd64/arm64 à maintenir. Gardée pour le Lot 3. |
-| nginx devant Daphne | Sert les statiques, les médias et le client compilé, et transmet HTTP et WebSocket à Django. | **Statiques servis par Django** : exclu par la grille. |
+| Caddy devant Daphne | Sert les statiques, les médias (volume persistant) et le client compilé, et transmet HTTP et WebSocket à Django. Choisi pour sa configuration plus simple : WebSocket et en-têtes transmis sans réglage, quelques lignes de Caddyfile. | **Statiques servis par Django** : exclu par la grille. **nginx** : équivalent en fonctionnalités, mais configuration plus verbeuse (en-têtes WebSocket à gérer à la main). |
 | Script d'entrée du conteneur | Migrations, `collectstatic` et création du compte `admin` / `projetinfo1A` à chaque lancement, sans action manuelle. Les migrations sont versionnées dans git. | **Migrations générées dans le conteneur** : exclu par la grille. |
-| Librairies sous licence MIT ou équivalent libre d'usage | Aucun risque de droit d'auteur sur un projet rendu et présenté. Django, Channels et Daphne (BSD), HTMX (BSD), PixiJS (MIT), PyTorch (BSD), Stable-Baselines3 (MIT), NumPy (BSD), PostgreSQL (licence PostgreSQL) et nginx (BSD) satisfont tous ce critère. | Toute dépendance sous licence restrictive ou commerciale. |
+| Librairies sous licence MIT ou équivalent libre d'usage | Aucun risque de droit d'auteur sur un projet rendu et présenté. Django, Channels et Daphne (BSD), HTMX (BSD), PixiJS (MIT), PyTorch (BSD), Stable-Baselines3 (MIT), NumPy (BSD), PostgreSQL (licence PostgreSQL) et Caddy (Apache 2.0) satisfont tous ce critère. | Toute dépendance sous licence restrictive ou commerciale. |
 
 ### Qualité et suivi
 
@@ -225,8 +225,8 @@ Par ordre de priorité :
 | --- | --- | 
 | Jonathan Heilmann | `core/` : moteur, collisions, zone, tests de déterminisme ; bots scriptés ; IA 
 | Allan Amri | `server/` : Django, comptes, modèles, admin, pages HTMX, boucle de partie Channels, PostgreSQL
-| Alexandre Vial | `client/` PixiJS ; Channels ; Docker, nginx, CI/CD |
-| Tous | Intégration, Docker, nginx, CI/CD, `README.md`, slides, répétitions : chacun doit pouvoir répondre sur tout le projet |
+| Alexandre Vial | `client/` PixiJS ; Channels ; Docker, Caddy, CI/CD |
+| Tous | Intégration, Docker, Caddy, CI/CD, `README.md`, slides, répétitions : chacun doit pouvoir répondre sur tout le projet |
 
 Le détail (qui fait quoi, et quand) est tenu dans les issues GitHub.
 
@@ -240,7 +240,7 @@ Le détail (qui fait quoi, et quand) est tenu dans les issues GitHub.
 | Django : comptes, lobby, historique, admin, pages HTMX | 15 h |
 | Boucle de partie Channels, protocole WebSocket | 10 h |
 | Client PixiJS : rendu, entrées, interpolation | 12 h |
-| Docker, nginx, PostgreSQL, CI/CD | 10 h |
+| Docker, Caddy, PostgreSQL, CI/CD | 10 h |
 | Bots scriptés et remplissage des slots | 5 h |
 | IA : environnement RL, entraînement, intégration (Lot 2) | 25 h |
 | README, slides, préparation de l'oral | 10 h |
