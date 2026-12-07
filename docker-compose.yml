@@ -23,11 +23,25 @@ services:
       DB_PASSWORD: ${DB_PASSWORD:-slither_dev}
       DB_HOST: db
       DB_PORT: 5432
-    ports:
-      - "8001:8000"
+    volumes:
+      - static:/app/staticfiles
+      - media:/app/media
     depends_on:
       db:
         condition: service_healthy
 
+  caddy:
+    image: caddy:2-alpine
+    ports:
+      - "8080:80"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/static:ro
+      - media:/media:ro
+    depends_on:
+      - web
+
 volumes:
   pgdata:
+  static:
+  media:
