@@ -1,8 +1,8 @@
 from django.contrib import admin
-from django.urls import include, path
-from django.views.generic import RedirectView
 from django.db import connection
 from django.http import HttpResponse
+from django.urls import include, path
+from django.views.generic import RedirectView
 
 from server import views
 
