@@ -25,6 +25,9 @@ services:
       DB_HOST: db
       DB_PORT: 5432
       DEBUG: ${DEBUG:-False}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1}
+      CSRF_TRUSTED_ORIGINS: ${CSRF_TRUSTED_ORIGINS:-}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-projetinfo1A}
     volumes:
       - static:/app/staticfiles
       - media:/app/media
@@ -42,7 +45,7 @@ services:
   caddy:
     image: caddy:2-alpine
     ports:
-      - "8080:80"
+      - "${HTTP_BIND:-8080}:80"
     volumes:
       - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
       - static:/static:ro
