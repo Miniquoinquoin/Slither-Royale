@@ -4,6 +4,8 @@ Battle royale de serpents, jouable dans le navigateur. 16 serpents sur une carte
 Les places libres sont tenues par des bots, pour qu'une partie compte toujours 16 serpents.
 Projet Django + Channels (WebSocket), moteur de jeu en Python/NumPy, rendu PixiJS.
 
+Jouer en ligne : <https://slither-royal.h.minet.net/home/>
+
 ## Lancer
 
 Prérequis : [Docker](https://docs.docker.com/get-docker/) avec Docker Compose.
