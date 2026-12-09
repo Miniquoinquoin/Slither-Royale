@@ -8,6 +8,8 @@ from channels.layers import get_channel_layer
 from core.config import Config
 from core.game import Game
 from core.state import GameState, wrap_angle
+from rl.observation import action_to_turn, encode
+from rl.policy import load_bot
 
 TICK_SECONDS = float(os.getenv("TICK_SECONDS", "0.05"))
 
@@ -27,10 +29,20 @@ class Match:
         self.target_angles = {}
         self.game = Game(self.config, seed=np.random.randint(0, 2**31 - 1))
         self.over = False
+        # Free slots are driven by the trained policy (scripted bot as fallback).
+        self.bot = load_bot(self.config.n_snakes)
+        humans = set(self.slots.values())
+        self.bot_slots = np.array(
+            [i for i in range(self.config.n_snakes) if i not in humans], dtype=np.int64
+        )
 
     def step(self):
         """Advance the game state by one tick."""
         actions = np.zeros(self.config.n_snakes, dtype=np.float32)
+        if len(self.bot_slots):
+            obs = encode(self.game.state, self.config)
+            bot_actions = self.bot.act(obs)[self.bot_slots]
+            actions[self.bot_slots] = action_to_turn(bot_actions, self.config)
         for slot, angle in self.target_angles.items():
             actions[slot] = wrap_angle(angle - self.game.state.angle[slot])
         return self.game.step(actions)

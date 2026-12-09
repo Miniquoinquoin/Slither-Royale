@@ -27,3 +27,6 @@ media/
 
 # Brainstorm mockups / plan workspace for css
 .superpowers/
+
+# RL training runs (checkpoints, TensorBoard logs)
+rl/runs/

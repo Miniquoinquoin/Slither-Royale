@@ -19,6 +19,7 @@ COPY core/ core/
 COPY server/ server/
 COPY accounts/ accounts/
 COPY game/ game/
+COPY rl/ rl/
 
 RUN pip install -e .
 
