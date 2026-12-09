@@ -4,7 +4,7 @@ import { drawZoneFill } from "./zone";
 
 const SNAKE_RADIUS = 1; // Config.radius
 const VIEW_RADIUS = 18;
-const MAP_RADIUS = 60; // Config.map_radius
+const MAP_RADIUS = 80; // Config.map_radius
 const GRID_STEP = 4;
 
 // Colours come from the CSS theme (theme.css :root), the single source of truth.

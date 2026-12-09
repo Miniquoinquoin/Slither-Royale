@@ -18,9 +18,9 @@ class Config:
         radius (float, optional): Radius of the head and of each segment.
             Defaults to 1.0.
         max_turn_rate (float, optional): Max rotation per tick for the left and right
-            actions, in radians. Defaults to 0.12.
+            actions, in radians. Defaults to 0.2.
         map_radius (float, optional): Radius of the circular map, centered on
-            the origin. Defaults to 60.0.
+            the origin. Defaults to 80.0.
         spawn_radius_ratio (float, optional): Heads spawn on a circle of radius
             ``spawn_radius_ratio * map_radius``. Defaults to 0.6.
         zone_start_tick (int, optional): Tick from which the zone starts
@@ -35,8 +35,8 @@ class Config:
     length: int = 32
     speed: float = 0.5
     radius: float = 1.0
-    max_turn_rate: float = 0.12
-    map_radius: float = 60.0
+    max_turn_rate: float = 0.2
+    map_radius: float = 80.0
     spawn_radius_ratio: float = 0.6
     zone_start_tick: int = 300
     zone_shrink_per_tick: float = 0.05
