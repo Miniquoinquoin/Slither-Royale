@@ -74,7 +74,7 @@ flowchart TD
 | Dossier | Rôle | Dépend de |
 | --- | --- | --- |
 | `core/` | Règles du jeu : déplacement, collisions, zone, conditions de victoire | NumPy uniquement |
-| `rl/` | Environnement d'entraînement, encodage des observations, récompenses, scripts de training | `core/`, Gymnasium, Stable-Baselines3 |
+| `rl/` | Environnement d'entraînement, encodage des observations, récompenses, scripts de training, bots du jeu (voir [`rl/README.md`](rl/README.md)) | `core/`, Gymnasium, Stable-Baselines3 (inférence en NumPy seul) |
 | `server/` | Projet Django : lobby, comptes, historique, et boucle de partie temps réel | `core/`, Django |
 | `client/` | Rendu PixiJS, capture de la souris, interpolation | — (parle au serveur en WebSocket) |
 
